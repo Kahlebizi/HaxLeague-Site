@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HaxLeague Site - Perfil dos Jogadores</title>
+    
+    <style>
+        :root {
+            --primary: #e94560;
+            --secondary: #16213e;
+            --bg: #1a1a2e;
+            --card: #0f3460;
+            --text: #ffffff;
+            --gold: #FFD700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.3);
+        }
+
+        .header p {
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid var(--card);
+            border-radius: 10px;
+            background: var(--secondary);
+            color: white;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-box input::placeholder {
+            color: #666;
+        }
+
+        .search-box button {
+            padding: 15px 30px;
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .search-box button:hover {
+            background: #c73652;
+            transform: scale(1.02);
+        }
+
+        #resultado {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .profile {
+            background: var(--secondary);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--card);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .profile-name {
+            flex: 1;
+        }
+
+        .profile-name h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-rank {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: var(--gold);
+            color: #000;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        .rating-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: var(--card);
+            border-radius: 10px;
+        }
+
+        .rating-section h3 {
+            margin-bottom: 10px;
+            color: var(--gold);
+        }
+
+        .rating-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .rating-item:last-child {
+            border-bottom: none;
+        }
+
+        .stars {
+            color: var(--gold);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .rating-value {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .mural {
+            margin: 20px 0;
+        }
+
+        .mural h3 {
+            margin-bottom: 10px;
+            color: var(--gold);
+        }
+
+        .comment {
+            background: var(--card);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .comment .author {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .comment .date {
+            font-size: 0.7rem;
+            color: #666;
+            float: right;
+        }
+
+        .comment .text {
+            margin-top: 5px;
+            color: #ddd;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #aaa;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--card);
+            border-radius: 8px;
+            background: var(--secondary);
+            color: white;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .btn-primary {
+            padding: 12px 25px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            margin-right: 10px;
+        }
+
+        .btn-primary:hover {
+            background: #c73652;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            padding: 12px 25px;
+            background: var(--card);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #1a4a7a;
+            transform: scale(1.02);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .error {
+            background: #ff4444;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .success {
+            background: #44bb44;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #444;
+            font-size: 0.8rem;
+            border-top: 1px solid var(--card);
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .rating-item {
+                flex-direction: column;
+                gap: 5px;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🏆 HaxLeague Site</h1>
+            <p>Encontre jogadores, veja estatísticas e avalie!</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Digite o nome do jogador..." onkeypress="if(event.key==='Enter') buscarJogador()">
+            <button onclick="buscarJogador()">🔍 Buscar</button>
+        </div>
+
+        <div id="resultado"></div>
+
+        <div class="footer">
+            HaxLeague Site © 2026 - Feito com ❤️ por Doggao e Rafael
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // DOGGAO: COLE A CONFIGURAÇÃO DO SEU BACKEND AQUI
+        // =====================================================
+        // Exemplo: Firebase, Supabase, API própria, etc
+        // const firebaseConfig = { ... };
+        // firebase.initializeApp(firebaseConfig);
+        // const db = firebase.firestore();
+
+
+        // =====================================================
+        // DOGGAO: FUNÇÃO DE BUSCAR JOGADOR (EDITAR AQUI)
+        // =====================================================
+        async function buscarJogador() {
+            const nome = document.getElementById('searchInput').value.trim();
+            if (!nome) {
+                document.getElementById('resultado').innerHTML = '<div class="error">❌ Digite um nome para buscar!</div>';
+                return;
+            }
+
+            document.getElementById('resultado').innerHTML = '<div class="loading">🔍 Buscando jogador</div>';
+
+            try {
+                // =============================================
+                // DOGGAO: SUBSTITUIR PELA CHAMADA REAL AO BANCO
+                // =============================================
+                // const doc = await db.collection('players').doc(nome).get();
+                // const data = doc.data();
+                // mostrarPerfil(data);
+
+                // DADOS DE EXEMPLO (REMOVER DEPOIS)
+                const data = {
+                    nome: nome,
+                    rank: "Ouro",
+                    goals: 150,
+                    assists: 80,
+                    wins: 45,
+                    losses: 30,
+                    games: 75,
+                    rating: { amigavel: 4.8, bom: 4.5 },
+                    comments: [
+                        { autor: "Doggao", texto: "Melhor jogador que eu já vi! 🔥", data: new Date().toISOString() }
+                    ]
+                };
+                mostrarPerfil(data);
+
+            } catch (error) {
+                document.getElementById('resultado').innerHTML = `<div class="error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+
+        // =====================================================
+        // DOGGAO: FUNÇÃO DE AVALIAR (EDITAR AQUI)
+        // =====================================================
+        async function avaliar(nome, tipo) {
+            const nota = prompt(`Dê uma nota de 1 a 5 para "${tipo}" do jogador ${nome}:`);
+            if (!nota || nota < 1 || nota > 5) {
+                alert('❌ Nota inválida! Use números de 1 a 5.');
+                return;
+            }
+
+            try {
+                // =============================================
+                // DOGGAO: SUBSTITUIR PELA CHAMADA REAL AO BANCO
+                // =============================================
+                // const doc = await db.collection('players').doc(nome).get();
+                // const data = doc.data();
+                // ... lógica de atualização da média ...
+                // await db.collection('players').doc(nome).update({ rating: data.rating });
+
+                alert('⭐ Avaliação registrada com sucesso!');
+                buscarJogador();
+
+            } catch (error) {
+                alert(`❌ Erro ao avaliar: ${error.message}`);
+            }
+        }
+
+
+        // =====================================================
+        // DOGGAO: FUNÇÃO DE COMENTAR (EDITAR AQUI)
+        // =====================================================
+        async function comentar(nome) {
+            const texto = document.getElementById('comentarioInput')?.value;
+            if (!texto) {
+                alert('❌ Digite um comentário!');
+                return;
+            }
+
+            const autor = prompt('Seu nome:');
+            if (!autor) return;
+
+            try {
+                // =============================================
+                // DOGGAO: SUBSTITUIR PELA CHAMADA REAL AO BANCO
+                // =============================================
+                // const doc = await db.collection('players').doc(nome).get();
+                // const data = doc.data();
+                // data.comments.push({ autor, texto, data: new Date().toISOString() });
+                // await db.collection('players').doc(nome).update({ comments: data.comments });
+
+                alert('💬 Comentário enviado com sucesso!');
+                document.getElementById('comentarioInput').value = '';
+                buscarJogador();
+
+            } catch (error) {
+                alert(`❌ Erro ao comentar: ${error.message}`);
+            }
+        }
+
+
+        // =====================================================
+        // FUNÇÃO DE MOSTRAR PERFIL (NÃO PRECISA EDITAR)
+        // =====================================================
+        function mostrarPerfil(data) {
+            const stars = (valor) => {
+                const estrelas = Math.round(valor || 0);
+                return '⭐'.repeat(estrelas) + '☆'.repeat(5 - estrelas);
+            };
+
+            const html = `
+                <div class="profile">
+                    <div class="profile-header">
+                        <div class="profile-avatar">👤</div>
+                        <div class="profile-name">
+                            <h2>${data.nome}</h2>
+                            <span class="profile-rank">🏅 ${data.rank || 'Iniciante'}</span>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="number">${data.goals || 0}</div>
+                            <div class="label">⚽ Gols</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">${data.assists || 0}</div>
+                            <div class="label">🎯 Assistências</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">${data.wins || 0}</div>
+                            <div class="label">🏆 Vitórias</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">${data.losses || 0}</div>
+                            <div class="label">❌ Derrotas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="number">${data.games || 0}</div>
+                            <div class="label">📊 Partidas</div>
+                        </div>
+                    </div>
+
+                    <div class="rating-section">
+                        <h3>⭐ Avaliações</h3>
+                        <div class="rating-item">
+                            <span>🤝 Amigável</span>
+                            <span class="stars">${stars(data.rating?.amigavel)}</span>
+                            <span class="rating-value">${(data.rating?.amigavel || 0).toFixed(1)}</span>
+                        </div>
+                        <div class="rating-item">
+                            <span>🎯 Bom jogador</span>
+                            <span class="stars">${stars(data.rating?.bom)}</span>
+                            <span class="rating-value">${(data.rating?.bom || 0).toFixed(1)}</span>
+                        </div>
+                    </div>
+
+                    <div class="mural">
+                        <h3>💬 Mural</h3>
+                        ${data.comments?.length > 0 ? data.comments.map(c => `
+                            <div class="comment">
+                                <span class="author">${c.autor}</span>
+                                <span class="date">${new Date(c.data).toLocaleDateString()}</span>
+                                <div class="text">${c.texto}</div>
+                            </div>
+                        `).join('') : '<p style="color:#666;">Sem comentários ainda</p>'}
+                    </div>
+
+                    <hr style="border-color: var(--card); margin: 20px 0;">
+
+                    <h4>⭐ Avaliar jogador</h4>
+                    <div style="display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap;">
+                        <button class="btn-secondary" onclick="avaliar('${data.nome}', 'amigavel')">🤝 Amigável</button>
+                        <button class="btn-secondary" onclick="avaliar('${data.nome}', 'bom')">🎯 Bom jogador</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>💬 Deixar comentário</label>
+                        <input type="text" id="comentarioInput" placeholder="Digite seu comentário...">
+                        <button class="btn-primary" onclick="comentar('${data.nome}')" style="margin-top: 10px;">📨 Enviar</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('resultado').innerHTML = html;
+        }
+    </script>
+
+</body>
+</html>
